@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Educational Quiz Game</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f2f2f2; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+    #game { background:white; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.2); width:400px; text-align:center; }
+    h1 { margin-bottom:15px; color:#333; }
+    .btn { display:block; margin:8px 0; padding:10px; border:none; border-radius:6px; background:#007BFF; color:white; cursor:pointer; font-size:16px; }
+    .btn:hover { background:#0056b3; }
+    #result { font-weight:bold; margin-top:15px; }
+    input.riddleBox { width:90%; padding:8px; border:1px solid #ccc; border-radius:6px; margin:10px 0; }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <h1>Quiz Game 🎓</h1>
+    <p id="question">Loading question...</p>
+    <div id="options"></div>
+    <p id="result"></p>
+    <button class="btn" onclick="checkAndNext()">Submit & Next</button>
+    <button class="btn" id="restartBtn" onclick="restartGame()" style="display:none;">Restart Quiz</button>
+    <p>Score: <span id="score">0</span></p>
+  </div>
+
+<script>
+const quiz = [
+  // ---- 20 MCQs ----
+  { type:"mcq", q:"What is 5 + 7?", options:["10","12","14","15"], answer:"12" },
+  { type:"mcq", q:"Which planet is called the Red Planet?", options:["Earth","Mars","Jupiter","Venus"], answer:"Mars" },
+  { type:"mcq", q:"Who invented the light bulb?", options:["Newton","Edison","Tesla","Einstein"], answer:"Edison" },
+  { type:"mcq", q:"What is H2O commonly known as?", options:["Salt","Water","Oxygen","Hydrogen"], answer:"Water" },
+  { type:"mcq", q:"Which is the largest ocean?", options:["Atlantic","Indian","Pacific","Arctic"], answer:"Pacific" },
+  { type:"mcq", q:"What is 15 × 3?", options:["30","45","60","50"], answer:"45" },
+  { type:"mcq", q:"Water freezes at what temperature (°C)?", options:["100°C","50°C","0°C","-10°C"], answer:"0°C" },
+  { type:"mcq", q:"Who is known as the 'Father of Computers'?", options:["Alan Turing","Bill Gates","Charles Babbage","Steve Jobs"], answer:"Charles Babbage" },
+  { type:"mcq", q:"Largest continent in the world?", options:["Africa","Asia","Europe","Australia"], answer:"Asia" },
+  { type:"mcq", q:"The opposite of 'Happy' is?", options:["Excited","Sad","Joyful","Angry"], answer:"Sad" },
+  { type:"mcq", q:"Shortcut key for Copy on a computer?", options:["Ctrl + V","Ctrl + C","Ctrl + X","Ctrl + Z"], answer:"Ctrl + C" },
+  { type:"mcq", q:"Who discovered gravity?", options:["Albert Einstein","Galileo","Isaac Newton","Nikola Tesla"], answer:"Isaac Newton" },
+  { type:"mcq", q:"Which is the fastest land animal?", options:["Lion","Horse","Cheetah","Tiger"], answer:"Cheetah" },
+  { type:"mcq", q:"1000 meters = ?", options:["1 Kilometer","100 Kilometers","10 Kilometers","1 Mile"], answer:"1 Kilometer" },
+  { type:"mcq", q:"Who wrote 'Romeo and Juliet'?", options:["Wordsworth","Shakespeare","Dickens","Mark Twain"], answer:"Shakespeare" },
+  { type:"mcq", q:"What is the largest organ of the human body?", options:["Liver","Skin","Heart","Lungs"], answer:"Skin" },
+  { type:"mcq", q:"Which gas do plants primarily use for photosynthesis?", options:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"], answer:"Carbon dioxide" },
+  { type:"mcq", q:"Which country is the Great Barrier Reef located in?", options:["USA","Australia","India","South Africa"], answer:"Australia" },
+  { type:"mcq", q:"Which instrument measures atmospheric pressure?", options:["Thermometer","Barometer","Hygrometer","Anemometer"], answer:"Barometer" },
+  { type:"mcq", q:"What does DNA stand for?", options:["Deoxyribonucleic Acid","Digital Numeric Array","Dynamic Neural Architecture","Deoxy Nucleic Acid"], answer:"Deoxyribonucleic Acid" },
+
+  // ---- 10 Riddles ----
+  { type:"riddle", q:"I speak without a mouth and hear without ears. What am I?", answer:"echo" },
+  { type:"riddle", q:"I’m tall when I’m young, and I’m short when I’m old. What am I?", answer:"candle" },
+  { type:"riddle", q:"What has keys but can’t open locks?", answer:"piano" },
+  { type:"riddle", q:"What has hands but cannot clap?", answer:"clock" },
+  { type:"riddle", q:"What runs but never walks, has a mouth but never talks?", answer:"river" },
+  { type:"riddle", q:"What can travel around the world while staying in a corner?", answer:"stamp" },
+  { type:"riddle", q:"What gets wetter the more it dries?", answer:"towel" },
+  { type:"riddle", q:"What belongs to you but others use it more than you?", answer:"your name" },
+  { type:"riddle", q:"I have branches, but no fruit, trunk or leaves. What am I?", answer:"bank" },
+  { type:"riddle", q:"I’m full of holes but still hold water. What am I?", answer:"sponge" }
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion(){
+  document.getElementById("result").innerText = "";
+  let q = quiz[current];
+  document.getElementById("question").innerText = q.q;
+  let optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  if(q.type === "mcq"){
+    q.options.forEach(opt=>{
+      let btn = document.createElement("button");
+      btn.innerText = opt;
+      btn.className="btn";
+      btn.onclick = ()=> checkAnswer(opt);
+      optionsDiv.appendChild(btn);
+    });
+  } else {
+    let input = document.createElement("input");
+    input.type="text";
+    input.placeholder="Type your answer...";
+    input.className="riddleBox";
+    input.id="riddleInput";
+    optionsDiv.appendChild(input);
+  }
+}
+
+function checkAnswer(answer=null){
+  let q = quiz[current];
+  let userAns = answer;
+
+  if(q.type === "riddle"){
+    userAns = document.getElementById("riddleInput").value.trim().toLowerCase();
+    if(userAns === q.answer.toLowerCase()){
+      document.getElementById("result").innerText = "✅ Correct!";
+      score++;
+    } else {
+      document.getElementById("result").innerText = "❌ Wrong! Correct answer: " + q.answer;
+    }
+  } else {
+    if(userAns === q.answer){
+      document.getElementById("result").innerText = "✅ Correct!";
+      score++;
+    } else {
+      document.getElementById("result").innerText = "❌ Wrong! Correct answer: " + q.answer;
+    }
+  }
+  document.getElementById("score").innerText = score;
+}
+
+function checkAndNext(){
+  // For riddles, auto-check when clicking next
+  if(quiz[current].type === "riddle"){
+    checkAnswer();
+  }
+  setTimeout(nextQuestion, 800); // wait a moment so user sees feedback
+}
+
+function nextQuestion(){
+  current++;
+  if(current < quiz.length){
+    loadQuestion();
+  } else {
+    document.getElementById("question").innerText = "🎉 Quiz Finished!";
+    document.getElementById("options").innerHTML = "";
+    document.getElementById("result").innerText = "Final Score: " + score + "/" + quiz.length;
+    document.querySelector("button[onclick='checkAndNext()']").style.display = "none";
+    document.getElementById("restartBtn").style.display = "block";
+  }
+}
+
+function restartGame(){
+  current = 0;
+  score = 0;
+  document.getElementById("score").innerText = score;
+  document.querySelector("button[onclick='checkAndNext()']").style.display = "block";
+  document.getElementById("restartBtn").style.display = "none";
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
